@@ -16,6 +16,170 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""
+<style>
+
+/* Main application background */
+.stApp {
+    background: #f7f9fc !important;
+    color: #262730 !important;
+}
+
+/* Main content */
+[data-testid="stAppViewContainer"] {
+    background: #f7f9fc !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: #eef2f7 !important;
+    border-right: 1px solid #dce3ec !important;
+}
+
+[data-testid="stSidebar"] * {
+    color: #263449 !important;
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+    color: #172b4d !important;
+}
+
+/* General text */
+p, label, li, .stMarkdown {
+    color: #344054;
+}
+
+/* Dashboard metric cards */
+[data-testid="stMetric"],
+[data-testid="metric-container"] {
+    background: #ffffff !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 12px !important;
+    padding: 16px !important;
+    box-shadow: 0 2px 7px rgba(20, 40, 70, 0.05);
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p {
+    color: #526176 !important;
+}
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] div {
+    color: #172b4d !important;
+}
+
+/* Containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff !important;
+    border-color: #dce5ef !important;
+    border-radius: 12px !important;
+}
+
+/* Input fields */
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input,
+.stDateInput input {
+    background: #ffffff !important;
+    color: #263449 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #8492a6 !important;
+}
+
+/* Dropdowns */
+[data-baseweb="select"] > div {
+    background: #ffffff !important;
+    color: #263449 !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* Buttons */
+.stButton > button,
+.stFormSubmitButton > button,
+[data-testid="stDownloadButton"] button {
+    background: #1769aa !important;
+    color: #ffffff !important;
+    border: 1px solid #1769aa !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background: #12558b !important;
+    color: #ffffff !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab"] {
+    color: #344054 !important;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #1769aa !important;
+    border-bottom-color: #1769aa !important;
+}
+
+/* Radio buttons and checkboxes */
+.stRadio label,
+.stCheckbox label {
+    color: #344054 !important;
+}
+
+/* Tables */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background: #ffffff !important;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 9px !important;
+}
+
+/* Risk indicator colours */
+[data-testid="stAlert"][kind="success"] {
+    background: #e8f7ed !important;
+    color: #176b38 !important;
+}
+
+[data-testid="stAlert"][kind="warning"] {
+    background: #fff4df !important;
+    color: #885700 !important;
+}
+
+[data-testid="stAlert"][kind="error"] {
+    background: #fdebed !important;
+    color: #a32635 !important;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+    background: #ffffff !important;
+    border: 1px solid #dce5ef !important;
+}
+
+/* Dividers */
+hr {
+    border-color: #dce3ec !important;
+}
+
+/* Links */
+a {
+    color: #1769aa !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
 
 # ---------------- SQLITE DATABASE ----------------
 
@@ -263,170 +427,182 @@ if page == "Dashboard":
 
 # ---------------- JOB SCANNER ----------------
 
+
 elif page == "Job Scanner":
 
-    st.title("Job Scanner")
-    st.write("Analyse a job posting for potential fraud indicators.")
+    st.title("🔍 Job Scanner")
+    st.write("Analyze job offers for suspicious patterns.")
 
-    if model is None:
-        st.error("The trained model could not be loaded.")
+    scan_type = st.radio(
+        "Choose scanning method:",
+        ["Quick Scan - Paste Message", "Manual Scan - Enter Details"]
+    )
 
-        if model_load_error:
-            st.code(model_load_error)
+    if scan_type == "Quick Scan - Paste Message":
 
-        st.info(
-            "Check that job_fraud_model.joblib is present in the "
-            "same folder as app.py."
+        st.subheader("Quick Job Scan")
+        st.info("Paste the complete job message received through WhatsApp, SMS, email or any other platform.")
+
+        job_text = st.text_area(
+            "Paste Job Message",
+            height=250,
+            placeholder="Paste the complete job offer here..."
         )
 
-    else:
-        job_title = st.text_input("Job Title")
-        company = st.text_input("Company Name")
-        salary = st.text_input("Salary")
-        recruiter_email = st.text_input("Recruiter Email")
+        if st.button("Analyze Job Message", use_container_width=True):
 
-        description = st.text_area(
-            "Job Description",
-            height=200
-        )
-
-        if st.button("Analyse Job", type="primary"):
-
-            if not job_title.strip() or not company.strip() or not description.strip():
-                st.warning(
-                    "Please enter the job title, company and job description."
-                )
+            if not job_text.strip():
+                st.warning("Please paste a job message first.")
 
             else:
-                job_text = " ".join(
-                    [
-                        job_title,
-                        company,
-                        salary,
-                        recruiter_email,
-                        description
-                    ]
-                )
-
                 try:
                     prediction = int(model.predict([job_text])[0])
 
                     probabilities = model.predict_proba([job_text])[0]
-                    classes = list(model.classes_)
+                    fraud_index = list(model.classes_).index(1)
+                    risk_score = round(float(probabilities[fraud_index]) * 100)
 
-                    if 1 not in classes:
+                    st.divider()
+                    st.subheader("Analysis Results")
+
+                    st.metric("Model Risk Indicator", f"{risk_score}/100")
+
+                    st.caption(
+                        "This is an uncalibrated model score, not a verified "
+                        "probability of fraud. It is not proof that a job "
+                        "or company is fraudulent."
+                    )
+
+                    if prediction == 1:
                         st.error(
-                            "The loaded model does not contain the expected "
-                            "fraudulent class (1)."
+                            "The model detected suspicious patterns. "
+                            "Verify the opportunity carefully."
                         )
                     else:
-                        fraud_index = classes.index(1)
-                        risk_score = round(
-                            float(probabilities[fraud_index]) * 100
+                        st.success(
+                            "The model did not detect a fraudulent pattern. "
+                            "This does not guarantee that the job is genuine."
                         )
 
-                        st.subheader("Analysis Results")
-                        st.metric(
-                            "Model Risk Indicator",
-                            f"{risk_score}/100"
+                    # Explainable AI
+                    st.subheader("Explainable AI")
+
+                    vectorizer = model.named_steps["tfidf"]
+                    classifier = model.named_steps["classifier"]
+
+                    transformed_text = vectorizer.transform([job_text])
+                    feature_names = vectorizer.get_feature_names_out()
+
+                    contributions = (
+                        transformed_text.multiply(classifier.coef_[0])
+                    ).toarray()[0]
+
+                    positive_indices = contributions.argsort()[::-1]
+                    negative_indices = contributions.argsort()
+
+                    st.write("Factors increasing the model's fraud score:")
+
+                    positive_terms = [
+                        feature_names[i]
+                        for i in positive_indices
+                        if contributions[i] > 0
+                    ][:8]
+
+                    if positive_terms:
+                        for term in positive_terms:
+                            st.write(f"- {term}")
+                    else:
+                        st.write("No strong positive terms identified.")
+
+                    st.caption(
+                        "These terms show statistical model influences, "
+                        "not proof of fraud."
+                    )
+
+                    # Save analysis
+                    save_analysis(
+                        "Pasted Job Message",
+                        "Not provided",
+                        risk_score,
+                        prediction
+                    )
+
+                    st.success("Analysis saved in your history.")
+
+                except Exception as e:
+                    st.error(f"An error occurred: {e}")
+
+    else:
+
+        st.subheader("Manual Job Scan")
+
+        with st.form("manual_job_scan"):
+
+            title = st.text_input("Job Title")
+            company = st.text_input("Company Name")
+            salary = st.text_input("Salary")
+            recruiter_email = st.text_input("Recruiter Email")
+
+            description = st.text_area(
+                "Job Description",
+                height=200
+            )
+
+            submitted = st.form_submit_button(
+                "Analyze Job",
+                use_container_width=True
+            )
+
+        if submitted:
+
+            job_text = (
+                title + " " +
+                company + " " +
+                salary + " " +
+                recruiter_email + " " +
+                description
+            )
+
+            if not title.strip() or not description.strip():
+                st.warning("Please enter at least the job title and description.")
+
+            else:
+                try:
+                    prediction = int(model.predict([job_text])[0])
+
+                    probabilities = model.predict_proba([job_text])[0]
+                    fraud_index = list(model.classes_).index(1)
+                    risk_score = round(float(probabilities[fraud_index]) * 100)
+
+                    st.divider()
+                    st.subheader("Analysis Results")
+
+                    st.metric("Model Risk Indicator", f"{risk_score}/100")
+
+                    st.caption(
+                        "This is an uncalibrated model score, not a verified "
+                        "probability of fraud."
+                    )
+
+                    if prediction == 1:
+                        st.error("The model detected suspicious patterns.")
+                    else:
+                        st.success(
+                            "The model did not detect a fraudulent pattern. "
+                            "This does not guarantee that the job is genuine."
                         )
 
-                        st.caption(
-                            "This is an uncalibrated model score, not a "
-                            "verified probability of fraud. It is not proof "
-                            "that a job or company is fraudulent."
-                        )
+                    save_analysis(
+                        title,
+                        company,
+                        risk_score,
+                        prediction
+                    )
 
-                        if prediction == 1:
-                            st.warning(
-                                "Potentially suspicious job pattern detected "
-                                "by the model. Review the posting carefully."
-                            )
-                        else:
-                            st.success(
-                                "The model did not detect a fraudulent "
-                                "pattern. This does not guarantee that the "
-                                "job is genuine."
-                            )
+                    st.success("Analysis saved in your history.")
 
-                        st.subheader("Explainable AI")
-
-                        try:
-                            vectorizer = model.named_steps["tfidf"]
-                            classifier = model.named_steps["classifier"]
-
-                            transformed_text = vectorizer.transform([job_text])
-                            coefficients = classifier.coef_[0]
-
-                            contributions = (
-                                transformed_text.toarray()[0] * coefficients
-                            )
-                            feature_names = vectorizer.get_feature_names_out()
-
-                            positive_terms = sorted(
-                                [
-                                    (feature_names[i], contributions[i])
-                                    for i in range(len(contributions))
-                                    if contributions[i] > 0
-                                ],
-                                key=lambda item: item[1],
-                                reverse=True
-                            )[:8]
-
-                            negative_terms = sorted(
-                                [
-                                    (feature_names[i], contributions[i])
-                                    for i in range(len(contributions))
-                                    if contributions[i] < 0
-                                ],
-                                key=lambda item: item[1]
-                            )[:8]
-
-                            st.write(
-                                "Factors increasing the model's fraud score:"
-                            )
-
-                            if positive_terms:
-                                for word, value in positive_terms:
-                                    st.write(f"- {word}: {value:.3f}")
-                            else:
-                                st.write("No strong positive factors identified.")
-
-                            st.write(
-                                "Factors decreasing the model's fraud score:"
-                            )
-
-                            if negative_terms:
-                                for word, value in negative_terms:
-                                    st.write(f"- {word}: {value:.3f}")
-                            else:
-                                st.write("No strong negative factors identified.")
-
-                            st.caption(
-                                "These are statistical model influences, "
-                                "not proof of fraud."
-                            )
-
-                        except Exception as explain_error:
-                            st.warning(
-                                "The prediction was completed, but the "
-                                "explanation could not be generated."
-                            )
-                            st.caption(str(explain_error))
-
-                        save_analysis(
-                            job_title.strip(),
-                            company.strip(),
-                            risk_score,
-                            prediction
-                        )
-
-                        st.success("Analysis saved successfully!")
-
-                except Exception as analysis_error:
-                    st.error("The job analysis could not be completed.")
-                    st.exception(analysis_error)
-
+                except Exception as e:
+                    st.error(f"An error occurred: {e}")
 
 # ---------------- COMPANY VERIFICATION ----------------
 
